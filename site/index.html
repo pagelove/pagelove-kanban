@@ -1,52 +1,332 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Board</title>
-<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
-<link rel="stylesheet" href="/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A microdata kanban board with automatic Pagelove persistence.">
+  <title>Pagelove Kanban</title>
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+  <link rel="stylesheet" href="/kanban.css">
 </head>
-<body class="home">
+<body>
+  <header>
+    <a href="/">
+      <img src="/img/pagelove-wordmark.svg" alt="Pagelove" width="112" height="28">
+      <span>Kanban</span>
+    </a>
+  </header>
 
-<div class="home-wrap">
-  <h1>Board</h1>
+  <main inert>
+    <div id="board-wrapper">
+      <section id="board" aria-label="Kanban board" itemscope itemtype="urn:KanbanBoard">
+        <div id="board-columns" data-contains="#column">
+          <section class="board-column" id="column-ideas-view" aria-labelledby="column-ideas-name">
+            <header itemscope itemtype="urn:KanbanNamedItem">
+              <span class="column-drag-handle" draggable="true" aria-label="Drag to reorder column">⋮⋮</span>
+              <h2 id="column-ideas-name" itemprop="name" data-activatable="editable" tabindex="0">Ideas</h2>
+              <button type="button" command="--remove" commandfor="column-ideas"
+                      aria-label="Delete column and its cards">×</button>
+            </header>
+            <div class="column-cards" id="column-ideas" itemprop="column" itemscope
+                 itemtype="urn:KanbanColumn" itemref="column-ideas-name">
+              <article id="card-kickoff" itemprop="card" itemscope
+                       itemtype="urn:KanbanCard"
+                       draggable="true" data-activatable data-removable tabindex="0">
+                <header>
+                  <h3>
+                    <button type="button" commandfor="edit-card-dialog" command="show-modal"><span itemprop="title">Choose a date for the kickoff</span></button>
+                  </h3>
+                </header>
+                <p itemprop="description">Find a morning when everyone on the team is available.</p>
+              </article>
+            </div>
+            <button type="button" commandfor="add-card-dialog" command="show-modal"
+                    data-scope="#column-ideas" tabindex="0">+ Add a card</button>
+          </section>
+          <section class="board-column" id="column-doing-view" aria-labelledby="column-doing-name">
+            <header itemscope itemtype="urn:KanbanNamedItem">
+              <span class="column-drag-handle" draggable="true" aria-label="Drag to reorder column">⋮⋮</span>
+              <h2 id="column-doing-name" itemprop="name" data-activatable="editable" tabindex="0">Doing</h2>
+              <button type="button" command="--remove" commandfor="column-doing"
+                      aria-label="Delete column and its cards">×</button>
+            </header>
+            <div class="column-cards" id="column-doing" itemprop="column" itemscope
+                 itemtype="urn:KanbanColumn" itemref="column-doing-name">
+              <article id="card-project-brief" itemprop="card" itemscope
+                       itemtype="urn:KanbanCard"
+                       draggable="true" data-activatable data-removable tabindex="0">
+                <header>
+                  <h3>
+                    <button type="button" commandfor="edit-card-dialog" command="show-modal"><span itemprop="title">Draft the project brief</span></button>
+                  </h3>
+                </header>
+                <p itemprop="description">Outline the goal, the audience, and what a successful first release would look like.</p>
+              </article>
+            </div>
+            <button type="button" commandfor="add-card-dialog" command="show-modal"
+                    data-scope="#column-doing" tabindex="0">+ Add a card</button>
+          </section>
+          <section class="board-column" id="column-done-view" aria-labelledby="column-done-name">
+            <header itemscope itemtype="urn:KanbanNamedItem">
+              <span class="column-drag-handle" draggable="true" aria-label="Drag to reorder column">⋮⋮</span>
+              <h2 id="column-done-name" itemprop="name" data-activatable="editable" tabindex="0">Done</h2>
+              <button type="button" command="--remove" commandfor="column-done"
+                      aria-label="Delete column and its cards">×</button>
+            </header>
+            <div class="column-cards" id="column-done" itemprop="column" itemscope
+                 itemtype="urn:KanbanColumn" itemref="column-done-name"></div>
+            <button type="button" commandfor="add-card-dialog" command="show-modal"
+                    data-scope="#column-done" tabindex="0">+ Add a card</button>
+          </section>
+        </div>
 
-  <h2>Your boards</h2>
-  <ul class="board-grid" id="boards"></ul>
-
-  <p class="empty" id="empty-note">No boards yet.</p>
-
-  <p style="margin-top:16px">
-    <button class="btn-primary" type="button" id="new-board-btn">Create board</button>
-  </p>
-
-  <section id="archived-section" hidden>
-    <h2>Archived</h2>
-    <ul class="board-grid" id="archived-boards"></ul>
-  </section>
-</div>
-
-<dialog id="new-board-dialog">
-  <form method="dialog">
-    <h3>Create board</h3>
-    <input type="text" name="name" placeholder="Board title" autocomplete="off" required>
-    <div class="swatches">
-      <input type="radio" name="bg" id="bg-ocean" value="ocean" checked><label for="bg-ocean" style="background:#0079bf"></label>
-      <input type="radio" name="bg" id="bg-forest" value="forest"><label for="bg-forest" style="background:#519839"></label>
-      <input type="radio" name="bg" id="bg-berry" value="berry"><label for="bg-berry" style="background:#b04632"></label>
-      <input type="radio" name="bg" id="bg-dusk" value="dusk"><label for="bg-dusk" style="background:#89609e"></label>
-      <input type="radio" name="bg" id="bg-sand" value="sand"><label for="bg-sand" style="background:#d29034"></label>
-      <input type="radio" name="bg" id="bg-slate" value="slate"><label for="bg-slate" style="background:#4d5b6b"></label>
-      <input type="radio" name="bg" id="bg-teal" value="teal"><label for="bg-teal" style="background:#00857a"></label>
+        <button type="button" id="add-column-button" commandfor="add-column-dialog" command="show-modal" aria-label="Add column">+</button>
+      </section>
     </div>
-    <div class="dialog-actions">
-      <button class="btn-ghost" type="submit" value="cancel" formnovalidate>Cancel</button>
-      <button class="btn-primary" type="submit" value="create">Create</button>
+    <div id="board-scrollbar" class="board-scrollbar" role="scrollbar" aria-label="Horizontal board navigation" aria-controls="board-wrapper" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" tabindex="0">
+      <div class="board-scrollbar-thumb"></div>
     </div>
-  </form>
-</dialog>
 
-<script src="/app.js"></script>
+    <output id="save-status" for="add-column-dialog add-card-dialog edit-card-dialog board" role="status" aria-live="polite"></output>
+
+    <dialog id="add-column-dialog" aria-labelledby="add-column-title" closedby="any">
+      <header>
+        <h2 id="add-column-title">Add column</h2>
+        <button type="button" commandfor="add-column-dialog" command="close" aria-label="Close add column dialog">×</button>
+      </header>
+      <form id="add-column-form" action="urn:KanbanBoard#column" method="post">
+        <label>Name<input name="name" aria-required="true" autofocus placeholder="Column name"></label>
+        <footer><button type="submit" formmethod="dialog">Add column</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="add-card-dialog" aria-labelledby="add-card-title" closedby="any">
+      <header>
+        <span>Card details</span>
+        <h2 id="add-card-title">Add card</h2>
+        <p>In <output data-microdata-text="urn:KanbanColumn#name"></output></p>
+        <button type="button" commandfor="add-card-dialog" command="close" aria-label="Close add card dialog">×</button>
+      </header>
+      <form id="add-card-form" action="urn:KanbanColumn#card" method="post">
+        <label>Title<input name="title" aria-required="true" autofocus></label>
+        <label>Description<textarea name="description"></textarea></label>
+        <footer><button type="submit" formmethod="dialog" tabindex="0">Add card</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="edit-card-dialog" aria-labelledby="edit-card-title" closedby="any">
+      <header>
+        <span>Card details</span>
+        <h2 id="edit-card-title">Edit card</h2>
+        <p>In <output data-microdata-text="urn:KanbanColumn#name"></output></p>
+        <button type="button" commandfor="edit-card-dialog" command="close" aria-label="Close edit card dialog">×</button>
+      </header>
+      <form id="edit-card-form" action="urn:KanbanCard">
+        <label>Title<input name="title" aria-required="true" autofocus></label>
+        <label>Description<textarea name="description"></textarea></label>
+        <footer>
+          <button type="submit" formmethod="dialog" tabindex="0">Save changes</button>
+          <button type="button" command="--remove" tabindex="0">Delete card</button>
+        </footer>
+      </form>
+    </dialog>
+  </main>
+
+  <template for="urn:KanbanBoard#column">
+    <section class="board-column" id="column-view" aria-labelledby="column-name">
+      <header itemscope itemtype="urn:KanbanNamedItem">
+        <span class="column-drag-handle" draggable="true" aria-label="Drag to reorder column">⋮⋮</span>
+        <h2 id="column-name" itemprop="name" data-activatable="editable" tabindex="0"></h2>
+        <button type="button" command="--remove" commandfor="column"
+                aria-label="Delete column and its cards">×</button>
+      </header>
+      <div class="column-cards" id="column" itemprop="column" itemscope
+           itemtype="urn:KanbanColumn" itemref="column-name"></div>
+      <button type="button" commandfor="add-card-dialog" command="show-modal"
+              data-scope="#column" tabindex="0">+ Add a card</button>
+    </section>
+  </template>
+
+  <template for="urn:KanbanColumn#card">
+    <article itemprop="card" itemscope
+             itemtype="urn:KanbanCard"
+             draggable="true" data-activatable data-removable tabindex="0">
+      <header>
+        <h3>
+          <button type="button" commandfor="edit-card-dialog" command="show-modal"><span itemprop="title"></span></button>
+        </h3>
+      </header>
+      <p itemprop="description"></p>
+    </article>
+  </template>
+
+  <!-- Schemas for the board, columns and cards. -->
+  <div itemscope itemtype="https://pagelove.org/Schema" hidden>
+    <meta itemprop="type" content="urn:KanbanBoard">
+    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property"><meta itemprop="name" content="column"><meta itemprop="type" content="urn:KanbanColumn"><meta itemprop="cardinality" content="0..n"></div>
+  </div>
+  <div itemscope itemtype="https://pagelove.org/Schema" hidden>
+    <meta itemprop="type" content="urn:KanbanNamedItem">
+    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
+      <meta itemprop="name" content="name">
+      <meta itemprop="type" content="https://schema.host/Text">
+      <meta itemprop="cardinality" content="1..1">
+      <meta itemprop="description" content="Enter a column name with at least one non-space character and at most 40 characters.">
+      <div itemprop="@validate" itemscope itemtype="https://pagelove.org/JavaScript/Module">
+        <script itemprop="source" type="module">export default value => typeof value === 'string' && value.trim().length > 0 && value.length <= 40;</script>
+      </div>
+    </div>
+  </div>
+  <div itemscope itemtype="https://pagelove.org/Schema" hidden>
+    <meta itemprop="type" content="urn:KanbanColumn">
+    <meta itemprop="parent" content="urn:KanbanNamedItem">
+    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property"><meta itemprop="name" content="card"><meta itemprop="type" content="urn:KanbanCard"><meta itemprop="cardinality" content="0..n"></div>
+  </div>
+  <div itemscope itemtype="https://pagelove.org/Schema" hidden>
+    <meta itemprop="type" content="urn:KanbanCard">
+    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
+      <meta itemprop="name" content="title">
+      <meta itemprop="type" content="https://schema.host/Text">
+      <meta itemprop="cardinality" content="1..1">
+      <meta itemprop="description" content="Enter a card title with at least one non-space character and at most 100 characters.">
+      <div itemprop="@validate" itemscope itemtype="https://pagelove.org/JavaScript/Module">
+        <script itemprop="source" type="module">export default value => typeof value === 'string' && value.trim().length > 0 && value.length <= 100;</script>
+      </div>
+    </div>
+    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
+      <meta itemprop="name" content="description">
+      <meta itemprop="type" content="https://schema.host/Text">
+      <meta itemprop="cardinality" content="1..1">
+      <meta itemprop="description" content="Keep the description to 280 characters or fewer.">
+      <div itemprop="@validate" itemscope itemtype="https://pagelove.org/JavaScript/Module">
+        <script itemprop="source" type="module">export default value => typeof value === 'string' && value.length <= 280;</script>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authorization rules for /index.html -->
+  <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
+    <meta itemprop="actor" content="*">
+    <meta itemprop="resource" content="/index.html">
+    <meta itemprop="method" content="GET">
+    <meta itemprop="action" content="allow">
+  </div>
+  <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
+    <meta itemprop="actor" content="*">
+    <meta itemprop="resource" content="/index.html">
+    <meta itemprop="method" content="POST">
+    <meta itemprop="selector" content="#board, #board > #board-columns[data-contains='#column'], [itemtype~='urn:KanbanColumn'], [itemtype~='urn:KanbanCard']">
+    <meta itemprop="action" content="allow">
+  </div>
+  <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
+    <meta itemprop="actor" content="*">
+    <meta itemprop="resource" content="/index.html">
+    <meta itemprop="method" content="PUT">
+    <meta itemprop="selector" content="#board, [itemtype~='urn:KanbanCard'], #board-columns > section.board-column > header > h2[itemprop='name']">
+    <meta itemprop="action" content="allow">
+  </div>
+  <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
+    <meta itemprop="actor" content="*">
+    <meta itemprop="resource" content="/index.html">
+    <meta itemprop="method" content="DELETE">
+    <meta itemprop="selector" content="[itemtype~='urn:KanbanCard'], #board-columns > section.board-column">
+    <meta itemprop="action" content="allow">
+  </div>
+  <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
+    <meta itemprop="actor" content="*">
+    <meta itemprop="resource" content="/index.html">
+    <meta itemprop="method" content="MOVE">
+    <meta itemprop="action" content="allow">
+  </div>
+
+  <!-- Shape constraints for /index.html -->
+  <div itemscope itemtype="https://pagelove.org/ShapeConstraint" hidden>
+    <meta itemprop="resource" content="/index.html">
+    <meta itemprop="selector" content="[itemtype~='urn:KanbanCard']">
+    <code itemprop="constraint">span[itemprop="title"]</code>
+    <code itemprop="constraint">p[itemprop="description"]</code>
+    <code itemprop="permit">article[id][draggable][tabindex][data-activatable][data-removable][itemprop="card"][itemscope][itemtype]</code>
+    <code itemprop="permit">header</code>
+    <code itemprop="permit">h3</code>
+    <code itemprop="permit">button[type="button"][command="show-modal"][commandfor="edit-card-dialog"]</code>
+    <code itemprop="permit">span[itemprop="title"]</code>
+    <code itemprop="permit">p[itemprop="description"]</code>
+  </div>
+  <div itemscope itemtype="https://pagelove.org/ShapeConstraint" hidden>
+    <meta itemprop="resource" content="/index.html">
+    <meta itemprop="selector" content="section.board-column">
+    <code itemprop="constraint">header > h2[itemprop="name"]</code>
+    <code itemprop="constraint">div[class="column-cards"][id][itemprop="column"][itemscope][itemtype="urn:KanbanColumn"][itemref]</code>
+    <code itemprop="constraint">button[type="button"][command="show-modal"][commandfor="add-card-dialog"][data-scope][tabindex]</code>
+    <code itemprop="permit">section[class="board-column"][id][aria-labelledby]</code>
+    <code itemprop="permit">div[class="column-cards"][id][itemprop="column"][itemscope][itemtype="urn:KanbanColumn"][itemref]</code>
+    <code itemprop="permit">header[itemscope][itemtype="urn:KanbanNamedItem"]</code>
+    <code itemprop="permit">header[id][itemscope][itemtype="urn:KanbanNamedItem"]</code>
+    <code itemprop="permit">span.column-drag-handle[draggable][aria-label]</code>
+    <code itemprop="permit">h2[id][itemprop="name"][data-activatable="editable"][tabindex]</code>
+    <code itemprop="permit">button[type="button"][command="--remove"][commandfor][aria-label]</code>
+    <code itemprop="permit">button[type="button"][command="show-modal"][commandfor="add-card-dialog"][data-scope][tabindex]</code>
+    <code itemprop="permit">article[id][draggable][tabindex][data-activatable][data-removable][itemprop="card"][itemscope][itemtype]</code>
+  </div>
+  <div itemscope itemtype="https://pagelove.org/ShapeConstraint" hidden>
+    <meta itemprop="resource" content="/index.html">
+    <meta itemprop="selector" content="div[itemtype~='urn:KanbanColumn']">
+    <code itemprop="permit">div[class="column-cards"][id][itemprop="column"][itemscope][itemtype="urn:KanbanColumn"][itemref]</code>
+    <code itemprop="permit">article[id][draggable][tabindex][data-activatable][data-removable][itemprop="card"][itemscope][itemtype]</code>
+  </div>
+  <div itemscope itemtype="https://pagelove.org/ShapeConstraint" hidden>
+    <meta itemprop="resource" content="/index.html">
+    <meta itemprop="selector" content="#board">
+    <code itemprop="permit">section#board[aria-label][itemscope][itemtype]</code>
+    <code itemprop="permit">div#board-columns[data-contains="#column"]</code>
+    <code itemprop="permit">button#add-column-button[type="button"][command="show-modal"][commandfor="add-column-dialog"][aria-label]</code>
+    <code itemprop="permit">section[class="board-column"][id][aria-labelledby]</code>
+    <code itemprop="permit">div[class="column-cards"][id][itemprop="column"][itemscope][itemtype="urn:KanbanColumn"][itemref]</code>
+    <code itemprop="permit">header[itemscope][itemtype="urn:KanbanNamedItem"]</code>
+    <code itemprop="permit">header[id][itemscope][itemtype="urn:KanbanNamedItem"]</code>
+    <code itemprop="permit">span.column-drag-handle[draggable][aria-label]</code>
+    <code itemprop="permit">h2[id][itemprop="name"][data-activatable="editable"][tabindex]</code>
+    <code itemprop="permit">button[type="button"][command="--remove"][commandfor][aria-label]</code>
+    <code itemprop="permit">button[type="button"][command="show-modal"][commandfor="add-card-dialog"][data-scope][tabindex]</code>
+    <code itemprop="permit">article[id][draggable][tabindex][data-activatable][data-removable][itemprop="card"][itemscope][itemtype]</code>
+    <code itemprop="permit">header</code>
+    <code itemprop="permit">h3</code>
+    <code itemprop="permit">button[type="button"][command="show-modal"][commandfor="edit-card-dialog"]</code>
+    <code itemprop="permit">span[itemprop="title"]</code>
+    <code itemprop="permit">p[itemprop="description"]</code>
+  </div>
+
+  <script type="module">
+    import '/lib/microdom.mjs';
+    import '/lib/schemas.mjs';
+    import '/lib/forms.mjs';
+    import '/lib/outputs.mjs';
+    import '/kanban-drag.mjs';
+    import '/kanban-scroll.mjs';
+    import '/kanban-columns.mjs';
+    import { ready } from '/lib/pagelove.mjs';
+    import * as sse from '/lib/sse.mjs';
+    import '/lib/editable.mjs';
+    import '/lib/activatable.mjs';
+    import '/lib/removable.mjs';
+
+    const status = document.getElementById('save-status');
+    try {
+      const client = await ready;
+      if (client.editable) {
+        const sseconn = await sse.connect(client);
+        status.value = sseconn
+          ? 'Ready. Changes save automatically and updates arrive live.'
+          : 'Ready. Changes save automatically; live updates are reconnecting.';
+      } else {
+        status.value = 'Local preview: this server does not advertise Pagelove writes.';
+      }
+    } catch (error) {
+      status.dataset.state = 'failed';
+      status.value = 'Persistence unavailable: ' + error.message;
+    } finally {
+      document.querySelector('main').removeAttribute('inert');
+    }
+  </script>
 </body>
 </html>

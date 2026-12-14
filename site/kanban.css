@@ -1,0 +1,470 @@
+:root {
+  color-scheme: dark;
+  --canvas: #0b1018;
+  --surface: #131c29;
+  --surface-raised: #192435;
+  --line: #2b3a4d;
+  --text: #edf4fb;
+  --muted: #a1b0c1;
+  --accent: #7fe0cb;
+  --accent-soft: #193a3b;
+  --pass: #88e0b2;
+  --fail: #ff9d9d;
+  --shadow: 0 24px 70px rgba(0, 0, 0, .22);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  display: flex;
+  flex-direction: column;
+  min-width: 320px;
+  height: 100dvh;
+  margin: 0;
+  background: var(--canvas);
+  color: var(--text);
+  line-height: 1.55;
+}
+a { color: inherit; }
+button { font: inherit; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 80% 0%, rgba(73, 170, 164, .14), transparent 36%);
+}
+
+body > header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 72px;
+  padding-inline: max(24px, calc((100vw - 1200px) / 2));
+  border-bottom: 1px solid rgba(177, 216, 232, .1);
+}
+
+body > header > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -.02em;
+}
+
+body > header .brand-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: #082026;
+  font-size: 22px;
+  font-family: Georgia, serif;
+}
+
+body > main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  width: calc(100% - 48px);
+  margin-inline: auto;
+  padding: 24px 0 150px;
+}
+
+#board-wrapper {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  gap: 15px;
+  align-items: stretch;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 2px 8px;
+}
+
+#board-wrapper::-webkit-scrollbar {
+  display: none;
+}
+
+.board-scrollbar {
+  height: 14px;
+  margin: 0 2px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.board-scrollbar:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.board-scrollbar-thumb {
+  width: 100%;
+  height: 100%;
+  border: 3px solid var(--surface);
+  border-radius: 8px;
+  background: var(--muted);
+  pointer-events: none;
+}
+
+.board-scrollbar:hover .board-scrollbar-thumb {
+  background: var(--accent);
+}
+
+#board,
+#board-columns {
+  display: grid;
+  flex: 1 1 auto;
+  grid-auto-columns: minmax(265px, 1fr);
+  grid-auto-flow: column;
+  gap: 15px;
+  min-height: 410px;
+}
+
+#board:has(> #board-columns) { display: flex; }
+
+#add-column-button {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 280px;
+  min-width: 265px;
+  max-width: 280px;
+  min-height: 365px;
+  padding: 15px;
+  border: 1px dashed #46647a;
+  border-radius: 15px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 28px;
+  font-weight: 300;
+  cursor: pointer;
+}
+
+#add-column-button:hover,
+#add-column-button:focus-visible {
+  border-color: var(--accent);
+  color: var(--text);
+  background: rgba(126, 209, 190, .08);
+}
+
+main > dialog form label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+main > dialog form input,
+main > dialog form textarea {
+  min-height: 41px;
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #0e1825;
+  color: var(--text);
+  font: inherit;
+}
+
+main > dialog form button {
+  min-height: 41px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+main > dialog form button:hover { border-color: var(--accent); }
+
+main > dialog form button[type="submit"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #0b2328;
+}
+
+:is(.board-column, section[itemtype~="urn:KanbanColumn"]) {
+  position: relative;
+  display: block;
+  min-height: 365px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: rgba(19, 28, 41, .94);
+}
+
+:is(.board-column, section[itemtype~="urn:KanbanColumn"]) > header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 8px;
+  margin-bottom: 15px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--line);
+}
+
+.column-drag-handle {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+  cursor: grab;
+  user-select: none;
+}
+
+.column-drag-handle:hover,
+.column-drag-handle:focus-visible {
+  color: var(--text);
+}
+
+.column-drag-handle:active {
+  cursor: grabbing;
+}
+
+:is(.board-column, section[itemtype~="urn:KanbanColumn"]) > header h2 {
+  margin: 2px 3px 0;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: text;
+}
+
+:is(.board-column, section[itemtype~="urn:KanbanColumn"]) > header h2[contenteditable="true"] {
+  cursor: text;
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+  background: rgba(126, 209, 190, .08);
+}
+
+:is(.board-column, section[itemtype~="urn:KanbanColumn"]) > header [command="--remove"] {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+:is(.board-column, section[itemtype~="urn:KanbanColumn"]) > header [command="--remove"]:hover,
+:is(.board-column, section[itemtype~="urn:KanbanColumn"]) > header [command="--remove"]:focus-visible {
+  background: rgba(255, 194, 194, .1);
+  color: #ffc2c2;
+}
+
+:is(.board-column, section[itemtype~="urn:KanbanColumn"]):not(:has([itemtype~="urn:KanbanCard"]))::after {
+  content: "Drop a card here";
+  position: absolute;
+  top: 80px;
+  display: block;
+  padding: 11px 3px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.column-cards {
+  position: absolute;
+  top: 80px;
+  right: 25px;
+  bottom: 75px;
+  left: 15px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px 2px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
+}
+
+button[commandfor="add-card-dialog"][command="show-modal"] {
+  position: absolute;
+  z-index: 1;
+  right: 15px;
+  bottom: 15px;
+  left: 15px;
+  width: auto;
+  margin: 0;
+  padding: 11px;
+  border: 1px dashed #46647a;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+button[commandfor="add-card-dialog"][command="show-modal"]:hover,
+button[commandfor="add-card-dialog"][command="show-modal"]:focus-visible {
+  border-color: var(--accent);
+  color: var(--text);
+  background: rgba(126, 209, 190, .08);
+}
+
+[itemtype~="urn:KanbanCard"] {
+  display: block;
+  margin: 0 0 10px;
+  border: 1px solid #365265;
+  border-radius: 11px;
+  background: #1c2b3b;
+  cursor: grab;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .12);
+}
+
+[itemtype~="urn:KanbanCard"]:hover,
+[itemtype~="urn:KanbanCard"]:has(button:focus-visible) { border-color: var(--accent); }
+
+[itemtype~="urn:KanbanCard"]:active { cursor: grabbing; }
+
+[itemtype~="urn:KanbanCard"] h3 { margin: 0; font-size: inherit; }
+
+[itemtype~="urn:KanbanCard"] header button {
+  display: block;
+  width: 100%;
+  padding: 14px 14px 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+[itemtype~="urn:KanbanCard"] header button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+[itemtype~="urn:KanbanCard"] [itemprop="title"] {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 780;
+}
+
+[itemtype~="urn:KanbanCard"] [itemprop="description"] {
+  margin: 7px 14px 14px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+main > dialog {
+  width: min(620px, calc(100vw - 32px));
+  max-height: min(90vh, 760px);
+  padding: 28px;
+  border: 1px solid #46647a;
+  border-radius: 18px;
+  background: #152232;
+  color: var(--text);
+  box-shadow: 0 32px 100px rgba(0, 0, 0, .55);
+}
+
+main > dialog::backdrop {
+  background: rgba(4, 10, 18, .72);
+  backdrop-filter: blur(5px);
+}
+
+main > dialog > header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  column-gap: 20px;
+  margin-bottom: 22px;
+}
+
+main > dialog > header > :not(button) { grid-column: 1; }
+
+main > dialog > header h2 {
+  margin: 3px 0 0;
+  font-size: 24px;
+  letter-spacing: -.04em;
+}
+
+main > dialog > header p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+main > dialog > header > button {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+main > dialog form { display: grid; gap: 12px; }
+main > dialog form textarea { min-height: 110px; resize: vertical; }
+main > dialog form footer { display: flex; flex-wrap: wrap; gap: 8px; }
+
+#edit-card-form [command="--remove"] { color: #ffc2c2; }
+
+#save-status {
+  display: block;
+  min-height: 25px;
+  margin: 14px 0 0;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+#save-status[data-state="failed"] { color: var(--fail); }
+
+main > p:not([role="status"]) {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 620px) {
+  body > header { min-height: 64px; padding-inline: 16px; }
+  body > main { width: min(100% - 32px, 1200px); }
+  #board, #board-columns { grid-auto-columns: minmax(82vw, 1fr); }
+  #add-column-button { width: 82vw; min-width: 82vw; }
+  main > dialog { padding: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
