@@ -201,7 +201,17 @@ export async function startPagelove({
     applyRemote(change) {
       const localRecords = observer?.takeRecords?.() ?? [];
       if (localRecords.length) handleMutations(localRecords);
-      try { return change(); }
+      try {
+        const result = change();
+        // Record this visitor's grants for remotely added or replaced elements
+        // while they are still in the page. A later local removal is checked
+        // after the element has left the page, when a selector grant such as
+        // `#list > [itemtype~='urn:Item']` can no longer match it.
+        if (grants && result?.nodeType === 1 && result.isConnected) {
+          for (const element of [result, ...result.querySelectorAll('[itemscope], [itemprop]')]) grantFor(element);
+        }
+        return result;
+      }
       finally { observer?.takeRecords?.(); }
     },
     get editable() {
